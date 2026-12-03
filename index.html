@@ -181,6 +181,7 @@ let PART_PILIH = {};
 const WOMAP = {};
 const SELESAI_TEKS = {};
 let SM_N = 0;
+let PART_MASUK = {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
   ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -463,18 +464,26 @@ function kotakCariPart(prefix, onPilih) {
 }
 
 function filterPart(prefix) {
-  const q = normCari($('' + prefix + '_cari').value);
+  const q = normCari($(prefix + '_cari').value);
   const box = $(prefix + '_hasil');
   const hasil = MASTER_PART.filter(p => !q || normCari(p.nama).indexOf(q) >= 0).slice(0, 50);
   box.innerHTML = hasil.length
     ? hasil.map(p => '<div data-kode="' + esc(p.kode) + '" data-nama="' + esc(p.nama) +
         '" data-satuan="' + esc(p.satuan) + '">' + esc(p.nama) + (p.satuan ? ' <span style="color:#5B6472">(' + esc(p.satuan) + ')</span>' : '') + '</div>').join('')
-    : '<div class="kosong">Tidak ada. Gunakan "+ Tambah nama sparepart baru".</div>';
+    : '<div class="kosong">Tidak ada. Tambah lewat menu WO → "+ Tambah nama sparepart baru".</div>';
   box.style.display = 'block';
   box.querySelectorAll('div[data-nama]').forEach(el => {
     el.onmousedown = e => e.preventDefault();
-    el.onclick = () => pilihPartCari(prefix, el.getAttribute('data-kode'),
-      el.getAttribute('data-nama'), el.getAttribute('data-satuan'));
+    el.onclick = () => {
+      if (prefix.indexOf('sm_') === 0) {
+        PART_MASUK[prefix.slice(3)] = el.getAttribute('data-nama');
+        $(prefix + '_cari').value = el.getAttribute('data-nama');
+        box.style.display = 'none';
+      } else {
+        pilihPartCari(prefix, el.getAttribute('data-kode'),
+          el.getAttribute('data-nama'), el.getAttribute('data-satuan'));
+      }
+    };
   });
 }
 
@@ -730,13 +739,12 @@ async function simpanMasuk() {
   let qtyKosong = false;
   document.querySelectorAll('#sm_items .card').forEach(card => {
     const i = card.id.replace('smr_', '');
-    const sel = $('smn_' + i);
-    if (!sel.value) return;
+    const nama = PART_MASUK[i];
+    if (!nama) return;
     const qty = $('smq_' + i).value.trim();
     if (qty === '' || Number(qty) <= 0) { qtyKosong = true; return; }
-    const opt = sel.options[sel.selectedIndex];
     items.push({
-      nama: opt.getAttribute('data-nama') || sel.value,
+      nama: nama,
       qty: qty,
       keterangan: $('smk_' + i).value.trim()
     });
@@ -757,16 +765,8 @@ async function simpanMasuk() {
       '\n' + items.map((i, n) => (n + 1) + '. ' + i.nama + ' | Qty ' + i.qty +
         (i.keterangan ? ' | ' + i.keterangan : '')).join('\n') +
       '\nJumlah item: ' + r.jumlah);
+    PART_MASUK = {};
   } catch (e) { galat('sm_box', e); }
-}
-
-function kosongMasuk() {
-  ['sm_sj', 'sm_po', 'sm_pol', 'sm_drv', 'sm_sup'].forEach(id => $(id).value = '');
-  $('sm_tgl').value = hariIni();
-  $('sm_items').innerHTML = '';
-  SM_N = 0;
-  tambahBarisMasuk();
-  $('sm_box').innerHTML = '';
 }
 
 /* ====== LAP. STOK ====== */
