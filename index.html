@@ -42,6 +42,8 @@
   #login h2{font-size:18px;margin:0 0 16px;color:#1D4E89}
   #login input{max-width:260px;text-align:center;font-size:22px;letter-spacing:6px}
   #login .btn{max-width:260px;width:100%}
+  .fbtn{width:auto;margin-top:0;padding:8px 12px;border:1px solid #1D4E89;border-radius:8px;background:#1D4E89;color:#fff;font-size:14px;font-weight:bold;opacity:.75;cursor:pointer}
+  .fbtn.on{background:#F59E0B;color:#14181F;opacity:1;box-shadow:0 2px 6px #0004;border-color:#F59E0B}
 </style>
 </head>
 <body>
@@ -170,9 +172,9 @@
     <button class="btn o" onclick="initLapStok()">Refresh</button>
     <input id="ls_cari" placeholder="Cari nama sparepart..." autocomplete="off" oninput="renderLapStok()">
     <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
-      <button class="btn o" style="width:auto;margin-top:0;padding:8px 12px" onclick="setFilterStok('semua')">Semua</button>
-      <button class="btn o" style="width:auto;margin-top:0;padding:8px 12px" onclick="setFilterStok('minim')">Minim (≤ 5)</button>
-      <button class="btn o" style="width:auto;margin-top:0;padding:8px 12px" onclick="setFilterStok('habis')">Habis (0)</button>
+      <button id="lsf_semua" class="fbtn on" onclick="setFilterStok('semua')">Semua</button>
+      <button id="lsf_minim" class="fbtn" onclick="setFilterStok('minim')">Minim (≤ 5)</button>
+      <button id="lsf_habis" class="fbtn" onclick="setFilterStok('habis')">Habis (0)</button>
     </div>
     <div id="ls_ringkas" style="font-size:13px;color:#5B6472;margin-top:8px"></div>
   </div>
@@ -808,6 +810,12 @@ async function initLapStok() {
 
 function setFilterStok(f) {
   LS_FILTER = f;
+  renderLapStok();
+}function setFilterStok(f) {
+  LS_FILTER = f;
+  ['semua', 'minim', 'habis'].forEach(k => {
+    $('lsf_' + k).classList.toggle('on', k === f);
+  });
   renderLapStok();
 }
 
