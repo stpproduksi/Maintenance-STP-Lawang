@@ -655,7 +655,7 @@ async function simpanWO(id) {
 }
 
 function tampilSelesai(id, teks) {
-  SELESAI_TEKS_MAP[id] = teks;
+  SELESAI_TEKS[id] = teks;
   const card = $('card_' + id);
   if (!card) return;
   card.innerHTML =
